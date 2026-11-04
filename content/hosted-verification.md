@@ -147,3 +147,7 @@ session you stored.
 Open the hosted `url` in `ASWebAuthenticationSession` on iOS or a Custom Tab on
 Android, with a universal link or app link on one of your return origins as the
 `ReturnUrl`. Custom URL schemes are not accepted as return origins yet.
+
+The [iOS](./sdk-ios.md), [Android](./sdk-android.md),
+[Flutter](./sdk-flutter.md) and [React Native](./sdk-react-native.md) SDKs do
+this for you, and show the app-side set-up each platform needs.

@@ -114,4 +114,6 @@ await Linking.openURL(url);
 
 An in-app authentication browser (`ASWebAuthenticationSession` on iOS, a
 Custom Tab on Android) works the same way: open `url` in it, and pass the URL
-it returns to `parseVerificationReturn`.
+it returns to `parseVerificationReturn`. The
+[React Native SDK](./sdk-react-native.md) does exactly that, with a sheet on
+iOS that closes by itself when the user comes back.

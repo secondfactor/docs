@@ -245,14 +245,21 @@ Also: [Authentication](./authentication.md), [Webhooks](./webhooks.md) and
 
 Libraries for these endpoints and the
 [hosted verification page](./hosted-verification.md). The server libraries
-hold your API key; the browser library only opens the hosted page and reads
-the result, and never calls the API.
+hold your API key; the browser and mobile libraries only open the hosted page
+and read the result, and never call the API.
 
 | SDK | Package | Runs on |
 |---|---|---|
 | [Node.js](./sdk-node.md) | `secondfactor` on npm | Your server. Holds your API key. |
 | [Python](./sdk-python.md) | `secondfactor` on PyPI | Your server. Holds your API key. |
 | [Browser](./sdk-js.md) | `@secondfactor/js` on npm | The user's browser or React Native app. Never holds your API key. |
+| [React Native](./sdk-react-native.md) | Source on [GitHub](https://github.com/secondfactor/secondfactor-react-native) | The user's iOS or Android device. Never holds your API key. |
+| [Flutter](./sdk-flutter.md) | Source on [GitHub](https://github.com/secondfactor/secondfactor-flutter) | The user's iOS or Android device. Never holds your API key. |
+| [iOS](./sdk-ios.md) | Source on [GitHub](https://github.com/secondfactor/secondfactor-ios) | The user's iPhone or iPad. Never holds your API key. |
+| [Android](./sdk-android.md) | Source on [GitHub](https://github.com/secondfactor/secondfactor-kotlin) | The user's Android device. Never holds your API key. |
+
+The mobile libraries are not published to a package manager. Each page
+explains how to add the library to your app from its GitHub repository.
 
 ## Conventions
 

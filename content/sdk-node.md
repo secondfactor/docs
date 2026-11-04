@@ -10,8 +10,11 @@ The `secondfactor` package calls the API from your Node.js server. It has no
 dependencies, needs Node 18 or later, and includes type declarations.
 
 It runs on **your server** and holds your API key, which must never reach a
-browser or a mobile app. For the browser or React Native side of a hosted
-session, the [browser SDK](./sdk-js.md) opens the page and reads the result.
+browser or a mobile app. For the other side of a hosted session, the
+[browser SDK](./sdk-js.md) opens the page in a browser and reads the result,
+and the [iOS](./sdk-ios.md), [Android](./sdk-android.md),
+[Flutter](./sdk-flutter.md) and [React Native](./sdk-react-native.md) SDKs do
+the same in a mobile app.
 
 ```bash
 npm install secondfactor

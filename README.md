@@ -53,5 +53,6 @@ repository, which the dashboard's Docs tab bundles. A change to a page belongs
 in both places until the dashboard reads its docs from here.
 
 The SDK pages (`content/sdk-*.md`) are the exception: they live only here, and
-are updated when a release of `secondfactor-node`, `secondfactor-python` or
-`secondfactor-js` changes the public API.
+are updated when a release of `secondfactor-node`, `secondfactor-python`,
+`secondfactor-js`, `secondfactor-react-native`, `secondfactor-flutter`,
+`secondfactor-ios` or `secondfactor-kotlin` changes the public API.
