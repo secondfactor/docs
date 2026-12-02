@@ -112,6 +112,55 @@ export default defineConfig({
           start = end + 1;
         }
       });
+      // A run of `###` sections between `<!-- tabs -->` and `<!-- /tabs -->`
+      // shows as one block with a tab per section, each tab named by its
+      // heading. The comments are invisible on GitHub and in the raw markdown,
+      // where the sections read in order. The markup is VitePress's own code
+      // group with a `.vp-block` per section, so its click handler switches the
+      // tabs; `section-tabs` in brand.css styles them for prose.
+      let tabGroups = 0;
+      md.core.ruler.push("section-tabs", (state) => {
+        const tokens = state.tokens;
+        const isMarker = (i: number, name: string) =>
+          tokens[i]?.type === "html_block" && tokens[i].content.trim() === `<!-- ${name} -->`;
+        const html = (content: string) => Object.assign(new state.Token("html_block", "", 0), { content });
+        for (let start = 0; start < tokens.length; start++) {
+          if (!isMarker(start, "tabs")) continue;
+          let end = start + 1;
+          while (end < tokens.length && !isMarker(end, "/tabs")) end++;
+          if (end === tokens.length) break;
+
+          const group = `section-tabs-${tabGroups++}`;
+          const labels: string[] = [];
+          const blocks: typeof tokens = [];
+          for (let i = start + 1; i < end; i++) {
+            if (tokens[i].type === "heading_open" && tokens[i].tag === "h3") {
+              if (labels.length) blocks.push(html("</div>\n"));
+              blocks.push(html(`<div class="vp-block${labels.length ? "" : " active"}">\n`));
+              labels.push(tokens[i + 1].content);
+              i += 2; // The heading's text and its closing token.
+            } else {
+              blocks.push(tokens[i]);
+            }
+          }
+          if (labels.length) blocks.push(html("</div>\n"));
+
+          const tabs = labels
+            .map((label, i) => {
+              const id = `${group}-${i}`;
+              const text = md.utils.escapeHtml(label);
+              return `<input type="radio" name="${group}" id="${id}"${i ? "" : " checked"}><label data-title="${text}" for="${id}">${text}</label>`;
+            })
+            .join("");
+          const replacement = [
+            html(`<div class="vp-code-group section-tabs"><div class="tabs">${tabs}</div><div class="blocks">\n`),
+            ...blocks,
+            html("</div></div>\n"),
+          ];
+          tokens.splice(start, end - start + 1, ...replacement);
+          start += replacement.length - 1;
+        }
+      });
       // `rewrites` moves the page but not the links to it: point `./README.md`
       // links at the root before VitePress resolves them.
       md.core.ruler.push("readme-links", (state) => {
