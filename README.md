@@ -51,6 +51,10 @@ variables.
 - A request example is a run of adjacent code blocks in `bash`, `python`, `js`,
   `java`, `rust` and `go`, in that order. This site shows the run as one block
   with a tab per language; anywhere else it reads as consecutive blocks.
+- Sections that are alternatives, such as one per client, can sit between
+  `<!-- tabs -->` and `<!-- /tabs -->` comments. This site shows them as one
+  block with a tab per section, named by its heading; anywhere else the
+  comments are invisible and the sections read in order.
 - Keep the pages plain GitHub-flavoured markdown, with no VitePress-only syntax,
   because the dashboard renders the same files.
 

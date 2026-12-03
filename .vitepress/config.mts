@@ -112,9 +112,10 @@ export default defineConfig({
           start = end + 1;
         }
       });
-      // A run of `###` sections between `<!-- tabs -->` and `<!-- /tabs -->`
-      // shows as one block with a tab per section, each tab named by its
-      // heading. The comments are invisible on GitHub and in the raw markdown,
+      // The sections between `<!-- tabs -->` and `<!-- /tabs -->` show as one
+      // block with a tab per section, each tab named by its heading. A section
+      // starts at each heading of the same level as the first one inside the
+      // markers, so smaller headings stay inside their tab. The comments are invisible on GitHub and in the raw markdown,
       // where the sections read in order. The markup is VitePress's own code
       // group with a `.vp-block` per section, so its click handler switches the
       // tabs; `section-tabs` in brand.css styles them for prose.
@@ -130,11 +131,12 @@ export default defineConfig({
           while (end < tokens.length && !isMarker(end, "/tabs")) end++;
           if (end === tokens.length) break;
 
+          const level = tokens.slice(start + 1, end).find((token) => token.type === "heading_open")?.tag;
           const group = `section-tabs-${tabGroups++}`;
           const labels: string[] = [];
           const blocks: typeof tokens = [];
           for (let i = start + 1; i < end; i++) {
-            if (tokens[i].type === "heading_open" && tokens[i].tag === "h3") {
+            if (tokens[i].type === "heading_open" && tokens[i].tag === level) {
               if (labels.length) blocks.push(html("</div>\n"));
               blocks.push(html(`<div class="vp-block${labels.length ? "" : " active"}">\n`));
               labels.push(tokens[i + 1].content);

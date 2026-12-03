@@ -16,29 +16,37 @@ Every client below connects to this address.
 https://api.secondfactor.ai/mcp
 ```
 
-## Who can connect
+## Before you connect
 
-Only organizations funded by a top-up or a manual credit can connect an assistant. Only an Owner, Admin or Developer can approve the connection. Add credit on the dashboard's Billing page first, or the sign-in is refused.
-
-## Connect your assistant
-
-Pick your assistant. Each one connects to the server address above.
+Only an organization funded by a top-up or a manual credit can connect. An Owner, Admin or Developer approves the connection. Without credit the sign-in is refused, so add credit on the dashboard's Billing page first.
 
 <!-- tabs -->
 
-### claude.ai
+## claude.ai
 
-1. Open Settings → Connectors → Add custom connector.
-2. Paste `https://api.secondfactor.ai/mcp` as the URL and add the connector.
-3. Connect it, sign in to secondfactor, and approve the connection on the consent page.
+1. Open Customize → Connectors and choose Add → Add custom connector. On a Team or Enterprise plan, an Owner adds it in Organization settings → Connectors.
+2. Name it secondfactor, paste `https://api.secondfactor.ai/mcp` as the URL, and continue.
+3. Under Authentication choose Sign in now and add the connector. Then sign in to secondfactor and approve the connection on the consent page.
 
-### ChatGPT and Codex
+## ChatGPT
 
-1. Turn on developer mode in the connector settings.
-2. Add a connector with `https://api.secondfactor.ai/mcp` as the URL and OAuth as its sign-in.
-3. Sign in to secondfactor and approve the connection on the consent page.
+1. Open Plugins in ChatGPT, select +, then Add custom MCP server.
+2. Name it secondfactor, enter `https://api.secondfactor.ai/mcp` as the server URL, and choose OAuth for authentication.
+3. Accept the risk warning and select Create as a plugin.
+4. Install the plugin, sign in to secondfactor, and approve the connection on the consent page.
 
-### Claude Code
+## Codex
+
+Add the server, then sign in:
+
+```shell
+codex mcp add secondfactor --url https://api.secondfactor.ai/mcp
+codex mcp login secondfactor
+```
+
+Sign in to secondfactor and approve the connection on the consent page.
+
+## Claude Code
 
 Add the server:
 
@@ -46,19 +54,19 @@ Add the server:
 claude mcp add --transport http secondfactor https://api.secondfactor.ai/mcp
 ```
 
-Then run `/mcp` inside Claude Code, choose secondfactor, sign in, and approve the connection on the consent page.
+Then run `/mcp` inside Claude Code. Choose secondfactor, sign in, and approve the connection on the consent page.
 
-### API key
+<!-- /tabs -->
 
-For scripts and CI, or wherever a browser sign-in is not possible, send an API key in the `X-API-Key` header instead of signing in. See [Authentication](./authentication.md#keys) for how to get one.
+## Connect with an API key
+
+For scripts, CI, or a client that can send its own request headers, send a key from the dashboard's API keys page in the `X-API-Key` header instead of signing in. See [Authentication](./authentication.md#keys) for creating API keys. For example, in Claude Code:
 
 ```shell
 claude mcp add --transport http secondfactor https://api.secondfactor.ai/mcp --header "X-API-Key: <your key>"
 ```
 
-A request carries either the API key or a sign-in token, never both. A request with both is refused with `401`.
-
-<!-- /tabs -->
+A request carries either an API key or a sign-in token, never both. A request with both is refused with `401`.
 
 ## What the assistant can do
 
@@ -72,4 +80,4 @@ A request carries either the API key or a sign-in token, never both. A request w
 
 ## Managing connections
 
-Each app you approve appears under Connected apps on the dashboard's API keys page, where you can revoke it at any time.
+Every app you approve appears under Connected apps on the dashboard's API keys page, where you can revoke it at any time.
