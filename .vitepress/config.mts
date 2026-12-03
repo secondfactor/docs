@@ -2,12 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vitepress";
 
-// The client app and the API the site links to. The public docs describe the
-// production API (every example calls api.secondfactor.ai), so the links
-// default to production too. The variable names are the ones the dashboard's
-// own frontend build uses, for a build that should point elsewhere.
-const appUrl = (process.env.VITE_WEB_URL ?? "https://app.secondfactor.ai").replace(/\/$/, "");
-const apiUrl = (process.env.VITE_API_URL ?? "https://api.secondfactor.ai").replace(/\/$/, "");
+// The client app and the API the site links to. The pages are written against
+// the production API, so a build with no variables set describes production.
+// The variable names are the ones the dashboard's own frontend build uses, for
+// a build that should point elsewhere. `||` rather than `??`, because a CI build
+// that passes through an unset repository variable sets it to an empty string.
+const prodApiUrl = "https://api.secondfactor.ai";
+const appUrl = (process.env.VITE_WEB_URL || "https://app.secondfactor.ai").replace(/\/$/, "");
+const apiUrl = (process.env.VITE_API_URL || prodApiUrl).replace(/\/$/, "");
 // The marketing site, which has a single production origin.
 const siteUrl = "https://secondfactor.ai";
 
@@ -16,21 +18,41 @@ const siteUrl = "https://secondfactor.ai";
 // other too (see README.md).
 const contentDir = path.resolve(__dirname, "../content");
 
+/**
+ * Points a page's API addresses at the API this build is for. The pages name
+ * the production origin, which keeps them correct on GitHub and as raw
+ * markdown, and a UAT or local build swaps in its own. The MCP address in
+ * particular must match the API it signs in to, or the OAuth audience check
+ * refuses the connection.
+ *
+ * The SDK pages (`sdk-*.md`) are left alone: their production origin is the
+ * SDKs' compiled-in default `baseUrl`, which no docs build changes.
+ *
+ * @param file The page's file name inside `content/`, such as `mcp.md`.
+ * @param text Any text taken from that page.
+ * @returns The text with every production API origin replaced by `apiUrl`.
+ */
+function withApiUrl(file: string, text: string): string {
+  return file.startsWith("sdk-") ? text : text.replaceAll(prodApiUrl, apiUrl);
+}
+
 /** Reads one flat `key: value` from a page's frontmatter. */
 function field(source: string, key: string): string | undefined {
   return new RegExp(`^${key}:\\s*(.+)$`, "m").exec(source)?.[1].trim();
 }
 
 // Every page in the order its `order` frontmatter asks for, as the Docs tab
-// lists them. `markdown` is the file without its frontmatter, which is what the
-// copy buttons hand to a reader.
+// lists them. `source` is the whole file with its API addresses pointed at this
+// build's API, and `markdown` is the same without its frontmatter, which is what
+// the copy buttons hand to a reader.
 const pages = fs
   .readdirSync(contentDir)
   .filter((file) => file.endsWith(".md"))
   .map((file) => {
-    const source = fs.readFileSync(path.join(contentDir, file), "utf8");
+    const source = withApiUrl(file, fs.readFileSync(path.join(contentDir, file), "utf8"));
     return {
       file,
+      source,
       text: field(source, "title") ?? file,
       link: file === "README.md" ? "/" : `/${file.replace(/\.md$/, "")}`,
       order: Number(field(source, "order") ?? Infinity),
@@ -90,6 +112,57 @@ export default defineConfig({
           start = end + 1;
         }
       });
+      // The sections between `<!-- tabs -->` and `<!-- /tabs -->` show as one
+      // block with a tab per section, each tab named by its heading. A section
+      // starts at each heading of the same level as the first one inside the
+      // markers, so smaller headings stay inside their tab. The comments are invisible on GitHub and in the raw markdown,
+      // where the sections read in order. The markup is VitePress's own code
+      // group with a `.vp-block` per section, so its click handler switches the
+      // tabs; `section-tabs` in brand.css styles them for prose.
+      let tabGroups = 0;
+      md.core.ruler.push("section-tabs", (state) => {
+        const tokens = state.tokens;
+        const isMarker = (i: number, name: string) =>
+          tokens[i]?.type === "html_block" && tokens[i].content.trim() === `<!-- ${name} -->`;
+        const html = (content: string) => Object.assign(new state.Token("html_block", "", 0), { content });
+        for (let start = 0; start < tokens.length; start++) {
+          if (!isMarker(start, "tabs")) continue;
+          let end = start + 1;
+          while (end < tokens.length && !isMarker(end, "/tabs")) end++;
+          if (end === tokens.length) break;
+
+          const level = tokens.slice(start + 1, end).find((token) => token.type === "heading_open")?.tag;
+          const group = `section-tabs-${tabGroups++}`;
+          const labels: string[] = [];
+          const blocks: typeof tokens = [];
+          for (let i = start + 1; i < end; i++) {
+            if (tokens[i].type === "heading_open" && tokens[i].tag === level) {
+              if (labels.length) blocks.push(html("</div>\n"));
+              blocks.push(html(`<div class="vp-block${labels.length ? "" : " active"}">\n`));
+              labels.push(tokens[i + 1].content);
+              i += 2; // The heading's text and its closing token.
+            } else {
+              blocks.push(tokens[i]);
+            }
+          }
+          if (labels.length) blocks.push(html("</div>\n"));
+
+          const tabs = labels
+            .map((label, i) => {
+              const id = `${group}-${i}`;
+              const text = md.utils.escapeHtml(label);
+              return `<input type="radio" name="${group}" id="${id}"${i ? "" : " checked"}><label data-title="${text}" for="${id}">${text}</label>`;
+            })
+            .join("");
+          const replacement = [
+            html(`<div class="vp-code-group section-tabs"><div class="tabs">${tabs}</div><div class="blocks">\n`),
+            ...blocks,
+            html("</div></div>\n"),
+          ];
+          tokens.splice(start, end - start + 1, ...replacement);
+          start += replacement.length - 1;
+        }
+      });
       // `rewrites` moves the page but not the links to it: point `./README.md`
       // links at the root before VitePress resolves them.
       md.core.ruler.push("readme-links", (state) => {
@@ -97,6 +170,19 @@ export default defineConfig({
           for (const child of token.children ?? []) {
             const href = child.type === "link_open" && child.attrGet("href");
             if (href) child.attrSet("href", href.replace(/^\.\/README\.md/, "./index.md"));
+          }
+        }
+      });
+      // The rendered page names this build's API, as `pages` does for the copy
+      // buttons and the raw markdown (see withApiUrl).
+      md.core.ruler.push("api-url", (state) => {
+        const file: string = state.env.relativePath ?? "";
+        for (const token of state.tokens) {
+          if (token.type === "fence") token.content = withApiUrl(file, token.content);
+          for (const child of token.children ?? []) {
+            if (child.type === "text" || child.type === "code_inline") child.content = withApiUrl(file, child.content);
+            const href = child.type === "link_open" && child.attrGet("href");
+            if (href) child.attrSet("href", withApiUrl(file, href));
           }
         }
       });
@@ -112,9 +198,10 @@ export default defineConfig({
   },
   // Publishes the source files beside the pages, so `/send-otp.md` serves the
   // raw markdown. The pages link to each other as `./send-otp.md`, so an agent
-  // reading one of these files can fetch the pages it links to as written.
+  // reading one of these files can fetch the pages it links to as written. Each
+  // file names this build's API, like the rendered page.
   buildEnd({ outDir }) {
-    for (const { file } of pages) fs.copyFileSync(path.join(contentDir, file), path.join(outDir, file));
+    for (const { file, source } of pages) fs.writeFileSync(path.join(outDir, file), source);
   },
   head: [["link", { rel: "icon", href: "/favicon.png" }]],
   themeConfig: {

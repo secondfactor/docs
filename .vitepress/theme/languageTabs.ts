@@ -34,7 +34,9 @@ export function restoreLanguage() {
 export function followLanguageClicks() {
   window.addEventListener("click", (event) => {
     const input = (event.target as HTMLElement).closest?.(".vp-code-group input");
-    if (!input) return;
+    // Section tabs (see config.mts) pick content, not a language, so they
+    // must not overwrite the reader's remembered language.
+    if (!input || input.closest(".section-tabs")) return;
     const label = document.querySelector<HTMLLabelElement>(`label[for="${input.id}"]`);
     const title = label?.dataset.title;
     if (!label || !title) return;

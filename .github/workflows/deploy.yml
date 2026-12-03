@@ -26,7 +26,12 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # Unset repository variables reach the build as empty strings, which the
+      # site treats as unset, so the default build describes production.
       - run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_WEB_URL: ${{ vars.VITE_WEB_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
