@@ -134,3 +134,57 @@
 .vp-doc :is(h1, h2, h3, h4, h5, h6, strong, th),
 .VPSidebarItem .text, .VPNavBarTitle .title, .VPDocAsideOutline .outline-title,
 .VPNavBarMenuLink { font-weight: 500; }
+
+/* Section tabs: prose sections shown as tabs (see "section-tabs" in
+   config.mts). They reuse VitePress's code-group markup, so these rules undo
+   its code styling: underline tabs on the page background, with each section's
+   text flowing below them like the rest of the page. */
+.vp-doc .section-tabs {
+  margin: 24px 0;
+}
+
+.vp-doc .section-tabs .tabs {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: inset 0 -1px var(--vp-c-divider);
+}
+
+.vp-doc .section-tabs .tabs label {
+  padding: 0 14px;
+  line-height: 44px;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc .section-tabs .tabs label:first-of-type {
+  padding-left: 0;
+}
+
+.vp-doc .section-tabs .tabs label:first-of-type::after {
+  left: 0;
+}
+
+.vp-doc .section-tabs .tabs input:checked + label {
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .section-tabs .tabs input:checked + label::after {
+  background-color: var(--vp-c-brand-1);
+}
+
+.vp-doc .section-tabs .vp-block {
+  margin: 0 !important;
+  padding: 8px 0 0;
+  border-radius: 0;
+  background-color: transparent;
+  overflow: visible;
+}
+
+/* The code-group rules hide every code block inside the group that is not the
+   active tab. Code inside a section is part of that section, so it shows. */
+.vp-doc .section-tabs .vp-block div[class*="language-"] {
+  display: block;
+  margin: 16px 0 !important;
+  border-radius: 8px !important;
+}
