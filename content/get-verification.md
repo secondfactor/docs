@@ -121,7 +121,9 @@ defer res.Body.Close()
 
 If you poll for delivery, poll at most once a second. Stop when
 `delivery_status` is `DELIVERED` or `FAILED`, or when `expires_at` has passed:
-`SENT` can be final.
+`SENT` can be final. `FAILED` is not always final: if proof of delivery
+arrives later, it becomes `DELIVERED`. See
+[Delivery after a failure](./webhooks.md#delivery-after-a-failure).
 
 ## Errors
 
