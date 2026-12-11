@@ -156,7 +156,7 @@ return this object. Every field is always present.
 | `sid` | string | The verification SID (`VE…`). Store it server-side for the check. |
 | `to` | string | The phone number, normalized to E.164. It may differ from the `To` you sent. |
 | `status` | string | The state of the **code**: `PENDING`, `VERIFIED`, `EXPIRED` or `LOCKED` (too many wrong codes). |
-| `delivery_status` | string | The state of the **message**: `PENDING` (we are still trying channels), `SENT` (our last channel accepted it and there is no receipt yet; this can be final), `DELIVERED` or `FAILED` (every channel failed). |
+| `delivery_status` | string | The state of the **message**: `PENDING` (we are still trying channels), `SENT` (our last channel accepted it and there is no receipt yet; this can be final), `DELIVERED` or `FAILED` (every channel failed; it becomes `DELIVERED` if proof of delivery arrives later). |
 | `channel` | string or null | `sms`, `whatsapp`, `viber`, `rcs` or `sna`. Before delivery, the first channel we tried; once delivered, the channel that delivered. `null` if no channel is known yet. |
 | `price` | string | What this send cost, as a decimal string, for example `"0.0120"`. |
 | `price_unit` | string | Always `USD`. |
