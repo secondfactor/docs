@@ -24,12 +24,12 @@ Your URL must be `https` and reachable from the public internet.
 | `otp.delivered` | We have proof of delivery: a carrier receipt, a provider status lookup, or your user entering the correct code. It can follow `otp.failed`. |
 | `otp.failed` | Every channel was tried and each one failed. Not final: see [Delivery after a failure](#delivery-after-a-failure). |
 | `otp.verified` | Your user entered the correct code. |
-| `otp.expired` | The code expired without being verified. |
+| `otp.expired` | The code expired without being verified. Never sent for a [code you supplied](./send-otp.md#sending-your-own-code). |
 | `webhook.test` | You pressed **Send test event**. |
 
 If the last channel accepts the message but never sends a receipt, you get
-neither `otp.delivered` nor `otp.failed`. For a code that is never verified,
-`otp.expired` is the event you can count on.
+neither `otp.delivered` nor `otp.failed`. For a code we generated that is never
+verified, `otp.expired` is the event you can count on.
 
 ### Delivery after a failure
 
@@ -49,7 +49,7 @@ minutes later the SMS carrier's receipt arrives:
 | Time (UTC) | Event | `status` | `channel` |
 |---|---|---|---|
 | 09:14:22 | Code sent | | |
-| 09:14:40 | `otp.failed` | `FAILED` | `null` |
+| 09:14:40 | `otp.failed` | `FAILED` | `WHATSAPP` |
 | 09:16:51 | `otp.delivered` | `DELIVERED` | `SMS` |
 
 ```json
@@ -57,7 +57,7 @@ minutes later the SMS carrier's receipt arrives:
   "event": "otp.failed",
   "verification_sid": "VEb7c8d9e0f1a2b3c4d5e6f708192a3b4c",
   "status": "FAILED",
-  "channel": null,
+  "channel": "WHATSAPP",
   …
 }
 ```
@@ -103,7 +103,7 @@ The `otp.*` events share one body:
 | `phone` | The phone number, in E.164. |
 | `country` | The two-letter country code of `phone`. |
 | `status` | The delivery status: the values of `delivery_status` in the API. |
-| `channel` | The channel that delivered, in **upper case** (`SMS`, `WHATSAPP`, …), or `null`. |
+| `channel` | The channel that delivered, otherwise the last channel we tried (so an `otp.failed` event names the last channel that failed), in **upper case** (`SMS`, `WHATSAPP`, …), or `null` if we never tried one. |
 | `charged` | What the send cost, rounded to 2 decimal places. Use `price` from the API for exact amounts. |
 | `verified_at`, `requested_at` | ISO 8601 with a `+00:00` offset. Parse them with an ISO 8601 parser, not a fixed format. |
 
