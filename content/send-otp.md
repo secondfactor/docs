@@ -155,9 +155,9 @@ return this object. Every field is always present.
 |---|---|---|
 | `sid` | string | The verification SID (`VE…`). Store it server-side for the check. |
 | `to` | string | The phone number, normalized to E.164. It may differ from the `To` you sent. |
-| `status` | string | The state of the **code**: `PENDING`, `VERIFIED`, `EXPIRED` or `LOCKED` (too many wrong codes). |
+| `status` | string | The state of the **code**: `PENDING`, `VERIFIED`, `EXPIRED`, `LOCKED` (too many wrong codes) or `NOT_APPLICABLE` (you supplied the code with `Code`, so we never verify it; see [Sending your own code](#sending-your-own-code)). |
 | `delivery_status` | string | The state of the **message**: `PENDING` (we are still trying channels), `SENT` (our last channel accepted it and there is no receipt yet; this can be final), `DELIVERED` or `FAILED` (every channel failed; it becomes `DELIVERED` if proof of delivery arrives later). |
-| `channel` | string or null | `sms`, `whatsapp`, `viber`, `rcs` or `sna`. Before delivery, the first channel we tried; once delivered, the channel that delivered. `null` if no channel is known yet. |
+| `channel` | string or null | `sms`, `whatsapp`, `viber`, `rcs` or `sna`. Once delivered, the channel that delivered. Until then, the channel of the attempt in progress: it can change while delivery is in flight, and it stays on the last channel tried if nothing delivers. Before the first attempt, the first channel we plan to try, or `null` if no channel is known yet. A non-null value is not proof of delivery: read `delivery_status`. |
 | `price` | string | What this send cost, as a decimal string, for example `"0.0120"`. |
 | `price_unit` | string | Always `USD`. |
 | `attempts_remaining` | integer | How many more checks the code accepts. |
@@ -202,6 +202,11 @@ deliver your code exactly as given, over the same channels, at the same price.
 
 We do not verify a code you supplied: [verifying](./check-otp.md) it answers
 `409` with `client_code`. Compare it on your own server.
+
+Its `status` is `NOT_APPLICABLE` from the moment the send is accepted and never
+changes. It never becomes `EXPIRED`, and you receive no
+[`otp.expired`](./webhooks.md#events) webhook for it; `expires_at` still tells
+you when we stop trying to deliver it.
 
 ## How the code is delivered
 

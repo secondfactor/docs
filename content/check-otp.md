@@ -117,7 +117,7 @@ verified := res.StatusCode == http.StatusOK
 | `409` | verification, `status: LOCKED` | Wrong code and no tries left, or it was already locked. | [Send a new OTP](./send-otp.md#sending-again). |
 | `409` | verification, `status: EXPIRED` | The code expired. | [Send a new OTP](./send-otp.md#sending-again). |
 | `409` | verification, `status: VERIFIED` | Already verified by an earlier check, for example a double-submitted form. | **Do not log the user in on this response.** Rely on the earlier `200`, or send a new OTP. |
-| `409` | error, `code: client_code` | You supplied this code with `Code`, so we do not check it. | Compare it on your server. |
+| `409` | error, `code: client_code` | You supplied this code with `Code`, so we do not check it. Its verification's `status` is `NOT_APPLICABLE`. | Compare it on your server. |
 
 The verification object is described under
 [Send OTP](./send-otp.md#the-verification-object). A correct code:
